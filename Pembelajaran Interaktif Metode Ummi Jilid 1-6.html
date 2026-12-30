@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belajar Metode Ummi Jilid 1-6 Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .font-arabic {
+            font-family: 'Amiri', serif;
+            direction: rtl;
+            line-height: 2.1;
+        }
+        /* Animasi pulse halus untuk kartu aktif */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .card-playing {
+            animation: softPulse 1s infinite ease-in-out;
+            box-shadow: 0 0 0 3px var(--theme-primary, #10b981);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar / Header -->
+    <header id="appHeader" class="bg-emerald-600 text-white shadow-lg sticky top-0 z-30 transition-colors duration-300">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl shadow-inner">
+                        <i class="fa-solid fa-book-quran"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg md:text-xl font-bold leading-tight">Metode Ummi Interaktif</h1>
+                        <p id="headerSubtitle" class="text-xs text-white/85">Jilid 1 — Pengenalan Huruf Hijaiyah</p>
+                    </div>
+                </div>
+                <button onclick="openGuideModal()" class="md:hidden px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-circle-info"></i> Panduan
+                </button>
+            </div>
+
+            <!-- Pengalih Jilid 1 - 6 -->
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+                <span class="text-xs font-medium text-white/80 mr-1 hidden sm:inline">Pilih Jilid:</span>
+                <div id="jilidSwitcher" class="flex items-center gap-1.5"></div>
+                <button onclick="openGuideModal()" class="hidden md:flex ml-2 px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-semibold items-center gap-1.5 transition whitespace-nowrap">
+                    <i class="fa-solid fa-chalkboard-user"></i> Petunjuk Guru/Ortu
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <div class="bg-white border-b border-slate-200 sticky top-[104px] md:top-[64px] z-20 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 flex overflow-x-auto gap-1 sm:gap-2 py-2" id="tabNav">
+            <button data-tab="guided" onclick="switchTab('guided')" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition">
+                <i class="fa-solid fa-stopwatch"></i> Sesi Dipandu (20m)
+            </button>
+            <button data-tab="learn" onclick="switchTab('learn')" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition">
+                <i class="fa-solid fa-book-open"></i> Belajar & Bacaan
+            </button>
+            <button data-tab="quiz" onclick="switchTab('quiz')" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition">
+                <i class="fa-solid fa-circle-question"></i> Uji Pemahaman
+            </button>
+            <button data-tab="progress" onclick="switchTab('progress')" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition">
+                <i class="fa-solid fa-trophy"></i> Prestasi
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-grow">
+        
+        <!-- Toast / Notifikasi Non-Blocking -->
+        <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm fade-in">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMsg">Pesan notifikasi</span>
+        </div>
+
+        <!-- TAB 1: SESI DIPANDU (TIMER 20 MENIT) -->
+        <section id="tab-guided" class="tab-content hidden fade-in space-y-6">
+            <!-- Panel Timer & Tahapan -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span id="guidedBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">Sesi Harian 20 Menit</span>
+                            <span id="guidedStageName" class="text-sm font-semibold text-slate-600">Tahap 1: Ulang (5 Menit)</span>
+                        </div>
+                        <h2 id="guidedPageTitle" class="text-xl font-bold text-slate-800">Jilid 1 — Halaman 1</h2>
+                        <p id="guidedStageDesc" class="text-xs sm:text-sm text-slate-500 mt-1">Ulangi bacaan halaman sebelumnya atau halaman ini untuk melancarkan ingatan.</p>
+                    </div>
+
+                    <!-- Display Timer -->
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                        <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-inner flex items-center gap-3 min-w-[140px] justify-center">
+                            <i class="fa-regular fa-clock text-lg opacity-80"></i>
+                            <span id="timerDisplay" class="text-2xl sm:text-3xl font-extrabold tracking-wider font-mono">05:00</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button id="btnTimerToggle" onclick="toggleTimer()" class="theme-btn px-4 py-2.5 rounded-xl font-semibold text-white text-sm flex items-center gap-2 shadow hover:opacity-95 transition">
+                                <i class="fa-solid fa-play"></i> <span>Mulai</span>
+                            </button>
+                            <button onclick="nextGuidedStage()" class="px-3.5 py-2.5 rounded-xl font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm flex items-center gap-2 transition">
+                                <i class="fa-solid fa-forward-step"></i> <span class="hidden sm:inline">Lanjut Tahap</span>
+                            </button>
+                            <button onclick="resetGuidedSession()" class="px-3.5 py-2.5 rounded-xl font-semibold bg-slate-100 hover:bg-rose-100 hover:text-rose-600 text-slate-600 text-sm flex items-center gap-1.5 transition" title="Reset Sesi">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stepper Tahapan -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-4 pt-5">
+                    <button onclick="jumpToStage(0)" id="stepCard0" class="step-card text-left p-3 rounded-xl border-2 transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wide">Tahap 1</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">5m</span>
+                        </div>
+                        <div class="font-bold text-xs sm:text-sm">Ulang Bacaan</div>
+                    </button>
+                    <button onclick="jumpToStage(1)" id="stepCard1" class="step-card text-left p-3 rounded-xl border-2 transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wide">Tahap 2</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">10m</span>
+                        </div>
+                        <div class="font-bold text-xs sm:text-sm">Dengar & Tirukan</div>
+                    </button>
+                    <button onclick="jumpToStage(2)" id="stepCard2" class="step-card text-left p-3 rounded-xl border-2 transition">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold uppercase tracking-wide">Tahap 3</span>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">5m</span>
+                        </div>
+                        <div class="font-bold text-xs sm:text-sm">Tutup & Rekam</div>
+                    </button>
+                </div>
+
+                <!-- Pilih Halaman di dalam Sesi Dipandu -->
+                <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-sm">
+                        <label for="guidedPageSelect" class="font-semibold text-slate-600">Materi Halaman:</label>
+                        <select id="guidedPageSelect" onchange="selectPage(Number(this.value))" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"></select>
+                    </div>
+                    <div id="guidedControlsExtra" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+            </div>
+
+            <!-- Panel Perekam Suara (Hanya tampil di Tahap 3) -->
+            <div id="recorderPanel" class="hidden bg-white rounded-2xl shadow-sm border-2 border-dashed border-slate-300 p-5 md:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-microphone text-rose-500"></i> Perekam Suara Mandiri
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Teks latin disembunyikan agar santri fokus membaca huruf Arab. Rekam bacaanmu lalu putar ulang untuk evaluasi!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btnToggleHints" onclick="toggleGuidedHints()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition flex items-center gap-2">
+                            <i class="fa-solid fa-eye"></i> Intip Latin
+                        </button>
+                        <button id="btnRecordStart" onclick="startRecording()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-2 shadow">
+                            <i class="fa-solid fa-circle"></i> Mulai Rekam
+                        </button>
+                        <button id="btnRecordStop" onclick="stopRecording()" class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white transition flex items-center gap-2 animate-pulse">
+                            <i class="fa-solid fa-stop"></i> Hentikan (<span id="recordTime">00:00</span>)
+                        </button>
+                    </div>
+                </div>
+                <div id="audioPlaybackArea" class="hidden mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <audio id="recordedAudio" controls class="w-full sm:flex-1 h-10"></audio>
+                    <button onclick="deleteRecording()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-trash"></i> Hapus & Rekam Ulang
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Sesi Selesai (Muncul setelah 20 menit selesai) -->
+            <div id="sessionCompleteBanner" class="hidden bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-2xl p-6 shadow-lg text-center space-y-3">
+                <div class="text-4xl">🎉</div>
+                <h3 class="text-xl font-bold">MasyaAllah! Sesi 20 Menit Selesai!</h3>
+                <p class="text-sm text-white/90 max-w-xl mx-auto">Ananda telah menyelesaikan tahapan Ulang, Dengar & Tirukan, serta Tutup & Rekam dengan baik. Jangan lupa tandai halaman ini sebagai <strong>Lulus</strong> di tab Belajar atau Prestasi.</p>
+                <div class="pt-2 flex justify-center gap-3">
+                    <button onclick="markCurrentPagePassed()" class="px-4 py-2 rounded-xl bg-white text-emerald-700 font-bold text-sm hover:bg-emerald-50 transition shadow">
+                        <i class="fa-solid fa-check-double"></i> Tandai Halaman Lulus
+                    </button>
+                    <button onclick="resetGuidedSession()" class="px-4 py-2 rounded-xl bg-white/20 text-white font-semibold text-sm hover:bg-white/30 transition">
+                        Ulangi Sesi Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Bacaan untuk Sesi Dipandu -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 id="guidedGridTitle" class="text-sm font-bold text-slate-600 uppercase tracking-wider">Kartu Bacaan Latihan</h3>
+                    <span id="guidedCardCount" class="text-xs text-slate-500 font-medium"></span>
+                </div>
+                <div id="guidedCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: BELAJAR & BACAAN -->
+        <section id="tab-learn" class="tab-content fade-in space-y-5">
+            <!-- Bar Navigasi Halaman -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                    <button onclick="prevPage()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition" title="Halaman Sebelumnya">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <select id="learnPageSelect" onchange="selectPage(Number(this.value))" class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400 max-w-[240px] sm:max-w-xs"></select>
+                    <button onclick="nextPage()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition" title="Halaman Berikutnya">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Kecepatan Audio -->
+                    <select id="speechRateSelect" onchange="speechRate = Number(this.value)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-medium text-slate-700">
+                        <option value="0.65">🐢 Lambat</option>
+                        <option value="0.85" selected>▶️ Normal</option>
+                        <option value="1.1">⚡ Cepat</option>
+                    </select>
+                    <button id="btnPlayAllLearn" onclick="playAllCards('learn')" class="theme-btn px-4 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow hover:opacity-95 transition">
+                        <i class="fa-solid fa-volume-high"></i> <span>Putar Semua</span>
+                    </button>
+                    <button id="btnMarkPass" onclick="toggleCurrentPagePassed()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition flex items-center gap-1.5">
+                        <i class="fa-regular fa-circle-check"></i> <span>Tandai Lulus</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Info Kaidah Halaman -->
+            <div id="pageInfoBanner" class="bg-white rounded-2xl border-l-4 border-emerald-500 p-4 shadow-sm flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <div>
+                    <h2 id="learnPageTitle" class="font-bold text-slate-800 text-base">Halaman 1</h2>
+                    <p id="learnPageNote" class="text-xs sm:text-sm text-slate-600 mt-0.5">Keterangan kaidah bacaan.</p>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Bacaan -->
+            <div id="learnCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- TAB 3: UJI PEMAHAMAN (KUIS) -->
+        <section id="tab-quiz" class="tab-content hidden fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Uji Pemahaman (Tebak Audio)</h2>
+                        <p id="quizJilidLabel" class="text-xs text-slate-500">Materi: Jilid 1</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="text-center bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+                            <div class="text-[10px] font-bold text-slate-400 uppercase">Skor</div>
+                            <div id="quizScore" class="text-base font-extrabold text-slate-800">0</div>
+                        </div>
+                        <div class="text-center bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
+                            <div class="text-[10px] font-bold text-amber-600 uppercase">Beruntun</div>
+                            <div id="quizStreak" class="text-base font-extrabold text-amber-600">0 🔥</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Putar Audio Soal -->
+                <div class="text-center py-4 space-y-3">
+                    <p class="text-sm text-slate-600 font-medium">Dengarkan audio lalu pilih bacaan Arab yang tepat!</p>
+                    <button onclick="playQuizAudio()" class="theme-btn mx-auto px-8 py-4 rounded-2xl text-white font-bold text-base shadow-lg hover:scale-105 active:scale-95 transition flex items-center gap-3">
+                        <i class="fa-solid fa-volume-high text-xl"></i> Putar Suara Soal
+                    </button>
+                    <p id="quizHintText" class="text-xs text-slate-400 italic">Klik tombol di atas untuk mendengar ulang bacaan.</p>
+                </div>
+
+                <!-- Pilihan Jawaban -->
+                <div id="quizOptions" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+
+                <!-- Feedback Jawaban -->
+                <div id="quizFeedback" class="hidden p-4 rounded-xl text-center font-semibold text-sm"></div>
+
+                <div class="flex justify-center pt-2">
+                    <button onclick="generateQuizQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-forward"></i> Soal Berikutnya
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: PRESTASI (PROGRESS) -->
+        <section id="tab-progress" class="tab-content hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 id="progressTitle" class="text-xl font-bold text-slate-800">Rekap Prestasi — Jilid 1</h2>
+                        <p class="text-xs sm:text-sm text-slate-500">Status tersimpan otomatis di perangkat ini. Klik status untuk mengubah Lulus / Belum Lulus.</p>
+                    </div>
+                    <button onclick="resetAllProgress()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition flex items-center gap-1.5 self-start sm:self-auto">
+                        <i class="fa-solid fa-trash-can"></i> Reset Semua Progres
+                    </button>
+                </div>
+
+                <!-- Progress Bar Keseluruhan Jilid -->
+                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 mb-6">
+                    <div class="flex items-center justify-between text-sm font-bold mb-2">
+                        <span id="progressSummaryLabel" class="text-slate-700">0 dari 0 halaman lulus</span>
+                        <span id="progressPercent" class="theme-text">0%</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="progressBarFill" class="theme-bg h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Daftar Halaman -->
+                <div id="progressList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+        <div class="max-w-6xl mx-auto px-4">
+            Aplikasi Pembelajaran Interaktif <strong>Metode Ummi Jilid 1–6</strong> • Dilengkapi Audio TTS Bahasa Arab (`ar-SA`) & Perekam Suara Mandiri.
+        </div>
+    </footer>
+
+    <!-- Modal Petunjuk Guru / Orang Tua -->
+    <div id="guideModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden fade-in">
+            <div id="modalHeader" class="bg-emerald-600 text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base sm:text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-chalkboard-user"></i> Petunjuk Guru / Orang Tua
+                </h3>
+                <button onclick="closeGuideModal()" class="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Jilid Aktif</div>
+                    <div id="guideJilidName" class="font-bold text-slate-800 text-base">Jilid 1</div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-bullseye text-emerald-600 mr-1"></i> Target Pembelajaran</h4>
+                    <p id="guideTarget" class="text-slate-600 leading-relaxed"></p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-800 mb-1"><i class="fa-solid fa-list-check text-blue-600 mr-1"></i> Kaidah & Cara Mengajar</h4>
+                    <ul id="guideRules" class="list-disc pl-5 space-y-1.5 text-slate-600"></ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                    <strong>Tips Sesi 20 Menit:</strong> Gunakan tab <em>Sesi Dipandu</em> setiap hari. 5 menit pertama untuk mengulang, 10 menit menirukan suara dengan tartil, dan 5 menit terakhir mencoba membaca tanpa teks latin sambil direkam.
+                </div>
+            </div>
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex justify-end">
+                <button onclick="closeGuideModal()" class="theme-btn px-5 py-2 rounded-xl text-white font-semibold text-sm hover:opacity-95 transition">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DATA MATERI LENGKAP METODE UMMI JILID 1 - 6
+        // ============================================================
+        const UMMI_DATA = {
+            1: {
+                name: "Jilid 1",
+                subtitle: "Pengenalan Huruf Hijaiyah Berharakat Fathah",
+                theme: { bg: "bg-emerald-600", soft: "bg-emerald-50", text: "text-emerald-600", border: "border-emerald-500", hex: "#059669", badge: "bg-emerald-100 text-emerald-800" },
+                guideTarget: "Santri mengenal dan mampu membaca huruf hijaiyah tunggal berharakat fathah secara langsung, cepat, dan tanpa mengeja.",
+                guideRules: [
+                    "Jangan mengeja (langsung baca bunyi: a, ba, ta, tsa).",
+                    "Bacaan pendek (1 ketukan/1 harakat), tidak boleh dipanjangkan.",
+                    "Perhatikan makhraj (tempat keluar huruf) terutama huruf yang hampir sama seperti ت - ط, ث - س - ش - ص, ح - هـ.",
+                    "Tekankan kedisiplinan irama baca yang stabil."
+                ],
+                pages: [
+                    { page: 1, title: "Huruf ا - ب (A - Ba)", note: "Kenalkan bunyi pendek اَ (a) dan بَ (ba) secara langsung tanpa dieja.", items: [{ar:"اَ", la:"a"},{ar:"بَ", la:"ba"},{ar:"اَ بَ", la:"a ba"},{ar:"بَ اَ", la:"ba a"},{ar:"اَ اَ بَ", la:"a a ba"},{ar:"بَ بَ اَ", la:"ba ba a"},{ar:"اَ بَ اَ", la:"a ba a"},{ar:"بَ اَ بَ", la:"ba a ba"}] },
+                    { page: 2, title: "Huruf ت - ث (Ta - Tsa)", note: "Huruf ث (tsa) diucapkan dengan ujung lidah sedikit keluar di antara gigi seri atas dan bawah.", items: [{ar:"تَ", la:"ta"},{ar:"ثَ", la:"tsa"},{ar:"بَ تَ", la:"ba ta"},{ar:"تَ ثَ", la:"ta tsa"},{ar:"اَ تَ ثَ", la:"a ta tsa"},{ar:"بَ ثَ تَ", la:"ba tsa ta"},{ar:"ثَ اَ بَ", la:"tsa a ba"},{ar:"تَ بَ ثَ", la:"ta ba tsa"}] },
+                    { page: 3, title: "Huruf ج - ح - خ (Ja - Ha - Kha)", note: "Bedakan حَ (ha bersih dari tengah tenggorokan) dan خَ (kha dari tenggorokan atas).", items: [{ar:"جَ", la:"ja"},{ar:"حَ", la:"ha"},{ar:"خَ", la:"kha"},{ar:"جَ حَ خَ", la:"ja ha kha"},{ar:"بَ جَ حَ", la:"ba ja ha"},{ar:"تَ خَ جَ", la:"ta kha ja"},{ar:"حَ ثَ خَ", la:"ha tsa kha"},{ar:"خَ حَ جَ", la:"kha ha ja"}] },
+                    { page: 4, title: "Huruf د - ذ (Da - Dza)", note: "Huruf ذَ (dza) berbunyi lembut dengan ujung lidah menyentuh ujung gigi atas.", items: [{ar:"دَ", la:"da"},{ar:"ذَ", la:"dza"},{ar:"دَ ذَ", la:"da dza"},{ar:"حَ دَ ذَ", la:"ha da dza"},{ar:"جَ ذَ دَ", la:"ja dza da"},{ar:"خَ دَ بَ", la:"kha da ba"},{ar:"ذَ اَ دَ", la:"dza a da"},{ar:"تَ دَ ذَ", la:"ta da dza"}] },
+                    { page: 5, title: "Huruf ر - ز (Ra - Za)", note: "Huruf رَ (ra) bergetar sekali saja, dan زَ (za) berdesis lembut.", items: [{ar:"رَ", la:"ra"},{ar:"زَ", la:"za"},{ar:"رَ زَ", la:"ra za"},{ar:"دَ رَ زَ", la:"da ra za"},{ar:"ذَ زَ رَ", la:"dza za ra"},{ar:"جَ رَ حَ", la:"ja ra ha"},{ar:"زَ بَ تَ", la:"za ba ta"},{ar:"رَ خَ ذَ", la:"ra kha dza"}] },
+                    { page: 6, title: "Huruf س - ش (Sa - Sya)", note: "Bedakan سَ (sa desis tipis) dengan شَ (sya menyebar di rongga mulut).", items: [{ar:"سَ", la:"sa"},{ar:"شَ", la:"sya"},{ar:"سَ شَ", la:"sa sya"},{ar:"رَ سَ شَ", la:"ra sa sya"},{ar:"زَ شَ سَ", la:"za sya sa"},{ar:"بَ سَ طَ", la:"ba sa tha"},{ar:"شَ جَ رَ", la:"sya ja ra"},{ar:"سَ حَ رَ", la:"sa ha ra"}] },
+                    { page: 7, title: "Huruf ص - ض (Sha - Dha)", note: "Huruf tebal (isti'la). Pangkal lidah terangkat ke langit-langit.", items: [{ar:"صَ", la:"sha"},{ar:"ضَ", la:"dha"},{ar:"صَ ضَ", la:"sha dha"},{ar:"سَ صَ ضَ", la:"sa sha dha"},{ar:"شَ ضَ صَ", la:"sya dha sha"},{ar:"صَ بَ رَ", la:"sha ba ra"},{ar:"ضَ رَ بَ", la:"dha ra ba"},{ar:"حَ ضَ رَ", la:"ha dha ra"}] },
+                    { page: 8, title: "Huruf ط - ظ (Tha - Zha)", note: "Bunyi tebal dan bulat. Jaga agar tidak dibaca seperti ta atau za biasa.", items: [{ar:"طَ", la:"tha"},{ar:"ظَ", la:"zha"},{ar:"طَ ظَ", la:"tha zha"},{ar:"صَ طَ ظَ", la:"sha tha zha"},{ar:"ضَ ظَ طَ", la:"dha zha tha"},{ar:"طَ لَ بَ", la:"tha la ba"},{ar:"ظَ هَ رَ", la:"zha ha ra"},{ar:"بَ طَ شَ", la:"ba tha sya"}] },
+                    { page: 9, title: "Huruf ع - غ (A' - Gha)", note: "عَ ('a) keluar dari tengah tenggorokan, غَ (gha) dari tenggorokan atas.", items: [{ar:"عَ", la:"'a"},{ar:"غَ", la:"gha"},{ar:"عَ غَ", la:"'a gha"},{ar:"عَ لَ مَ", la:"'a la ma"},{ar:"غَ فَرَ", la:"gha fa ra"},{ar:"بَ عَ ثَ", la:"ba 'a tsa"},{ar:"صَ غَ رَ", la:"sha gha ra"},{ar:"غَ صَ بَ", la:"gha sha ba"}] },
+                    { page: 10, title: "Huruf ف - ق - ك - ل - م - ن - و - هـ - ي", note: "Latihan penutup Jilid 1: membaca kombinasi huruf hijaiyah lengkap berharakat fathah.", items: [{ar:"فَ قَ", la:"fa qa"},{ar:"كَ لَ", la:"ka la"},{ar:"مَ نَ", la:"ma na"},{ar:"وَ هَ يَ", la:"wa ha ya"},{ar:"فَ تَ حَ", la:"fa ta ha"},{ar:"قَ رَ اَ", la:"qa ra a"},{ar:"كَ تَ بَ", la:"ka ta ba"},{ar:"نَ صَ رَ", la:"na sha ra"}] }
+                ]
+            },
+            2: {
+                name: "Jilid 2",
+                subtitle: "Harakat Kasrah, Dhammah, Tanwin & Huruf Sambung",
+                theme: { bg: "bg-blue-600", soft: "bg-blue-50", text: "text-blue-600", border: "border-blue-500", hex: "#2563eb", badge: "bg-blue-100 text-blue-800" },
+                guideTarget: "Santri menguasai harakat kasrah (i), dhammah (u), tanwin (an, in, un), dan mampu membaca huruf sambung dengan lancar.",
+                guideRules: [
+                    "Pastikan bunyi kasrah benar-benar 'i' (bukan 'e') dan dhammah benar-benar 'u' (bibir monyong sempurna).",
+                    "Tanwin selalu dibaca pendek dan jelas bunyi 'n' di akhir kata.",
+                    "Latih santri mengenali perubahan bentuk huruf saat berada di awal, tengah, dan akhir kata."
+                ],
+                pages: [
+                    { page: 1, title: "Harakat Kasrah (i)", note: "Harakat garis di bawah dibaca 'i' pendek.", items: [{ar:"بِ", la:"bi"},{ar:"تِ", la:"ti"},{ar:"جِ", la:"ji"},{ar:"سِ", la:"si"},{ar:"فَهِمَ", la:"fahima"},{ar:"عَلِمَ", la:"'alima"},{ar:"سَمِعَ", la:"sami'a"},{ar:"رَحِمَ", la:"rahima"}] },
+                    { page: 2, title: "Harakat Dhammah (u)", note: "Harakat seperti wawu kecil di atas dibaca 'u' pendek.", items: [{ar:"بُ", la:"bu"},{ar:"تُ", la:"tu"},{ar:"جُ", la:"ju"},{ar:"سُ", la:"su"},{ar:"كُتِبَ", la:"kutiba"},{ar:"خُلِقَ", la:"khuliqa"},{ar:"قُرِئَ", la:"quri'a"},{ar:"حُسِنَ", la:"husina"}] },
+                    { page: 3, title: "Kombinasi Fathah, Kasrah, Dhammah", note: "Jaga tempo tetap 1 ketukan setiap huruf.", items: [{ar:"اَ اِ اُ", la:"a i u"},{ar:"بَ بِ بُ", la:"ba bi bu"},{ar:"نُصِرَ", la:"nushira"},{ar:"جُعِلَ", la:"ju'ila"},{ar:"ضُرِبَ", la:"dhuriba"},{ar:"فُتِحَ", la:"futiha"},{ar:"وُجِدَ", la:"wujida"},{ar:"غُفِرَ", la:"ghufira"}] },
+                    { page: 4, title: "Fathatain, Kasratain, Dhammatain", note: "Tanwin menghasilkan bunyi 'an', 'in', 'un' pendek.", items: [{ar:"بً بٍِ بٌ", la:"ban bin bun"},{ar:"تً تٍ تٌ", la:"tan tin tun"},{ar:"عَمَلًا", la:"'amalan"},{ar:"حَسَنٍ", la:"hasanin"},{ar:"كُتُبٌ", la:"kutubun"},{ar:"رَسُولٌ", la:"rasulun"},{ar:"بَصَرًا", la:"basharan"},{ar:"مَلِكٍ", la:"malikin"}] },
+                    { page: 5, title: "Huruf Sambung (Awal, Tengah, Akhir)", note: "Kenali huruf yang tidak bisa disambung ke kiri: ا د ذ ر ز و.", items: [{ar:"بَتَثَ", la:"ba ta tsa"},{ar:"جَحَخَ", la:"ja ha kha"},{ar:"سَشَصَ", la:"sa sya sha"},{ar:"كَتَبَ", la:"kataba"},{ar:"ذَهَبَ", la:"dzahaba"},{ar:"قَرَاَ", la:"qara'a"},{ar:"يَدَخُ", la:"yadakhu"},{ar:"نَظَرَ", la:"nazhara"}] }
+                ]
+            },
+            3: {
+                name: "Jilid 3",
+                subtitle: "Mad Thabi'i Dasar, Sukun & Tasydid Awal",
+                theme: { bg: "bg-amber-500", soft: "bg-amber-50", text: "text-amber-600", border: "border-amber-500", hex: "#d97706", badge: "bg-amber-100 text-amber-800" },
+                guideTarget: "Santri dapat membedakan bacaan panjang 2 harakat (Mad Thabi'i), huruf mati (Sukun), dan huruf ganda (Tasydid).",
+                guideRules: [
+                    "Ajarkan panjang Mad Thabi'i konsisten 2 ketukan/2 harakat (jangan terlalu panjang atau pendek).",
+                    "Saat membaca huruf sukun, tahan sebentar sesuai sifat hurufnya tanpa memantul (kecuali huruf qalqalah di jilid 5).",
+                    "Tasydid dibaca dengan menekan/menahan bunyi huruf tersebut lalu dilepas."
+                ],
+                pages: [
+                    { page: 1, title: "Mad Thabi'i Dasar (Alif)", note: "Fathah diikuti Alif dibaca panjang 2 harakat.", items: [{ar:"بَا", la:"baa"},{ar:"تَا", la:"taa"},{ar:"قَالَ", la:"qaala"},{ar:"كَانَ", la:"kaana"},{ar:"مَالَ", la:"maala"},{ar:"صَامَ", la:"shaama"},{ar:"سَارَ", la:"saara"},{ar:"بَابٌ", la:"baabun"}] },
+                    { page: 2, title: "Mad Thabi'i (Ya & Wawu)", note: "Kasrah + Ya sukun, Dhammah + Wawu sukun dibaca 2 harakat.", items: [{ar:"بِيْ", la:"bii"},{ar:"بُوْ", la:"buu"},{ar:"قِيْلَ", la:"qiila"},{ar:"يَقُوْلُ", la:"yaquulu"},{ar:"كَرِيْمٌ", la:"kariimun"},{ar:"غَفُوْرٌ", la:"ghafuurun"},{ar:"عَلِيْمٌ", la:"'aliimun"},{ar:"رَحِيْمٌ", la:"rahiimun"}] },
+                    { page: 3, title: "Pengenalan Sukun (Huruf Mati)", note: "Huruf bertanda sukun dimatikan dengan jelas.", items: [{ar:"اَبْ", la:"ab"},{ar:"اَمْ", la:"am"},{ar:"مِنْ", la:"min"},{ar:"قُلْ", la:"qul"},{ar:"يَعْلَمُ", la:"ya'lamu"},{ar:"اَشْهَدُ", la:"asyhadu"},{ar:"الْحَمْدُ", la:"alhamdu"},{ar:"مَسْجِدٌ", la:"masjidun"}] },
+                    { page: 4, title: "Pengenalan Tasydid (Syaddah)", note: "Huruf bertasydid dibaca ganda dengan ditekan.", items: [{ar:"رَبَّ", la:"rabba"},{ar:"اِنَّ", la:"inna"},{ar:"ثُمَّ", la:"tsumma"},{ar:"حَقًّا", la:"haqqan"},{ar:"مُحَمَّدٌ", la:"muhammadun"},{ar:"يُسَبِّحُ", la:"yusabbihu"},{ar:"صَلَّى", la:"shallaa"},{ar:"عَلَّمَ", la:"'allama"}] }
+                ]
+            },
+            4: {
+                name: "Jilid 4",
+                subtitle: "Mad Thabi'i, Harakat Berdiri, Huruf Lin & Idzhar/Ikhfa",
+                theme: { bg: "bg-teal-600", soft: "bg-teal-50", text: "text-teal-600", border: "border-teal-500", hex: "#0d9488", badge: "bg-teal-100 text-teal-800" },
+                guideTarget: "Santri lancar membaca harakat berdiri, huruf lin (wau/ya sukun setelah fathah), serta pengenalan awal Idzhar dan Ikhfa.",
+                guideRules: [
+                    "Harakat berdiri (fathah/kasrah/dhammah terbalik) dibaca panjang 2 harakat sama seperti Mad Thabi'i.",
+                    "Huruf Lin dibaca lunak/lembut (ai / au) tanpa dipanjangkan berlebih saat washal.",
+                    "Idzhar dibaca jelas tanpa dengung; Ikhfa dibaca samar disertai dengung 2 harakat."
+                ],
+                pages: [
+                    { page: 1, title: "Harakat Berdiri (Mad Badal/Shilah)", note: "Fathah berdiri, kasrah berdiri, dhammah terbalik dibaca 2 harakat.", items: [{ar:"هٰذَا", la:"haadzaa"},{ar:"ذٰلِكَ", la:"dzaalika"},{ar:"اِلٰهِ", la:"ilaahi"},{ar:"بِهِۦ", la:"bihii"},{ar:"لَهُۥ", la:"lahuu"},{ar:"رَبِّهِۦ", la:"rabbihii"},{ar:"مٰلِكِ", la:"maaliki"},{ar:"سَمٰوٰتِ", la:"samaawaati"}] },
+                    { page: 2, title: "Huruf Lin (Wau & Ya Sukun)", note: "Fathah bertemu ya sukun (ai) atau wau sukun (au).", items: [{ar:"بَيْتٌ", la:"baitun"},{ar:"يَوْمَ", la:"yauma"},{ar:"خَوْفٌ", la:"khaufun"},{ar:"لَيْلٍ", la:"lailin"},{ar:"عَلَيْهِ", la:"'alaihi"},{ar:"فَوْقَ", la:"fauqa"},{ar:"قَوْمٌ", la:"qaumun"},{ar:"خَيْرٌ", la:"khairun"}] },
+                    { page: 3, title: "Hukum Idzhar Halqi", note: "Nun sukun / tanwin bertemu ا ح خ ع غ هـ dibaca jelas.", items: [{ar:"مِنْ خَوْفٍ", la:"min khaufin"},{ar:"اَنْعَمْتَ", la:"an'amta"},{ar:"مِنْهُمْ", la:"minhum"},{ar:"عَلِيْمٌ حَكِيْمٌ", la:"'aliimun hakiimun"},{ar:"مِنْ اَهْلِ", la:"min ahli"},{ar:"غَفُوْرٌ حَلِيْمٌ", la:"ghafuurun haliimun"}] },
+                    { page: 4, title: "Hukum Ikhfa Haqiqi", note: "Nun sukun / tanwin dibaca samar dengan dengung 2 harakat.", items: [{ar:"مِنْ قَبْلِ", la:"min qabli"},{ar:"اَنْفُسَهُمْ", la:"anfusahum"},{ar:"مِنْ دُوْنِ", la:"min duuni"},{ar:"كُنْتُمْ", la:"kuntum"},{ar:"يَنْصُرُكُمْ", la:"yanshurukum"},{ar:"مِنْ شَرِّ", la:"min syarri"}] }
+                ]
+            },
+            5: {
+                name: "Jilid 5",
+                subtitle: "Tajwid: Ghunnah, Idgham, Iqlab, Mim Sukun, Qalqalah, Mad & Waqaf",
+                theme: { bg: "bg-purple-600", soft: "bg-purple-50", text: "text-purple-600", border: "border-purple-500", hex: "#9333ea", badge: "bg-purple-100 text-purple-800" },
+                guideTarget: "Santri memahami dan mempraktikkan hukum tajwid utama dengan tartil serta cara mewaqafkan (berhenti) bacaan.",
+                guideRules: [
+                    "Ghunnah (نّ / مّ) wajib didengungkan lama (2-3 harakat).",
+                    "Idgham Bighunnah (ي ن م و) masuk dengan dengung; Bilaghunnah (ل ر) masuk tanpa dengung.",
+                    "Qalqalah (ب ج د ط ق) sukun wajib memantul ringan (Sughra) atau lebih kuat saat waqaf (Kubra)."
+                ],
+                pages: [
+                    { page: 1, title: "Ghunnah & Idgham Bighunnah", note: "Dengungkan suara dari rongga hidung (khaisyum).", items: [{ar:"اِنَّا", la:"innaa"},{ar:"عَمَّ", la:"'amma"},{ar:"مِنْ يَقُوْلُ", la:"miy yaquulu"},{ar:"مِنْ نِعْمَةٍ", la:"min ni'matin"},{ar:"مِنْ مَاءٍ", la:"mim maa'in"},{ar:"مِنْ وَلِيٍّ", la:"miw waliyyin"}] },
+                    { page: 2, title: "Idgham Bilaghunnah & Iqlab", note: "Bilaghunnah masuk tanpa dengung. Iqlab berubah bunyi menjadi 'm' dengung.", items: [{ar:"مِنْ رَبِّهِمْ", la:"mir rabbihim"},{ar:"مِنْ لَدُنْهُ", la:"mil ladunhu"},{ar:"مِنْ بَعْدِ", la:"mim ba'di"},{ar:"سَمِيْعٌ بَصِيْرٌ", la:"samii'um bashiirun"},{ar:"اَنْبِئْهُمْ", la:"ambihum"},{ar:"مَنْ لَّمْ", la:"mal lam"}] },
+                    { page: 3, title: "Hukum Mim Sukun", note: "Ikhfa Syafawi (ب), Idgham Mimi (م), Idzhar Syafawi (sisa huruf).", items: [{ar:"تَرْمِيْهِمْ بِحِجَارَةٍ", la:"tarmiihim bihijaaratin"},{ar:"لَهُمْ مَغْفِرَةٌ", la:"lahum maghfiratun"},{ar:"عَلَيْهِمْ وَلَا", la:"'alaihim walaa"},{ar:"اَنْتُمْ فِى", la:"antum fii"},{ar:"لَكُمْ دِيْنُكُمْ", la:"lakum diinukum"},{ar:"رَبَّهُمْ بِهِمْ", la:"rabbahum bihim"}] },
+                    { page: 4, title: "Qalqalah & Mad Wajib/Jaiz", note: "Pantulkan huruf ق ط ب ج د saat sukun. Mad Wajib/Jaiz 4-5 harakat.", items: [{ar:"يَدْخُلُوْنَ", la:"yadkhuluuna"},{ar:"الْفَلَقِ", la:"alfalaq"},{ar:"جَاءَ", la:"jaa'a (4-5h)"},{ar:"سَمَاءٌ", la:"samaa'un (4-5h)"},{ar:"اِنَّا اَعْطَيْنَا", la:"innaa a'thainaa"},{ar:"لَمْ يَلِدْ", la:"lam yalid"}] }
+                ]
+            },
+            6: {
+                name: "Jilid 6",
+                subtitle: "Gharib Dasar, Lafadz Allah, Fawatihussuwar & Tadarus Juz 30",
+                theme: { bg: "bg-emerald-800", soft: "bg-emerald-50", text: "text-emerald-800", border: "border-emerald-700", hex: "#065f46", badge: "bg-emerald-100 text-emerald-900" },
+                guideTarget: "Santri menguasai bacaan gharib dasar, tafkhim/tarqiq Lafadz Allah, huruf fawatihussuwar, serta lancar tadarus surat pendek Juz 30.",
+                guideRules: [
+                    "Lafadz 'Allah' dibaca tebal (Tafkhim) jika didahului fathah/dhammah, dan tipis (Tarqiq) jika didahului kasrah.",
+                    "Tulisan اَنَا (Ana) saat washal tetap dibaca pendek 'ana', saat waqaf dibaca panjang 'anaa'.",
+                    "Biasakan tadarus surat pendek Juz 30 dengan tartil dan memperhatikan tanda waqaf."
+                ],
+                pages: [
+                    { page: 1, title: "Lafadz Allah (Tafkhim & Tarqiq)", note: "Bedakan tebal (Tafkhim) dan tipis (Tarqiq) pada lafadz Allah.", items: [{ar:"عَبْدُ اللّٰهِ", la:"'abdullaah (Tebal)"},{ar:"رَسُوْلُ اللّٰهِ", la:"rasuulullaah (Tebal)"},{ar:"مِنَ اللّٰهِ", la:"minallaah (Tebal)"},{ar:"بِسْمِ اللّٰهِ", la:"bismillaah (Tipis)"},{ar:"لِلّٰهِ", la:"lillaah (Tipis)"},{ar:"فِيْ دِيْنِ اللّٰهِ", la:"fii diinillaah (Tipis)"}] },
+                    { page: 2, title: "Gharib Dasar (Ana & Fawatihussuwar)", note: "Fawatihussuwar dibaca sesuai nama huruf dan panjang mad lazimnya.", items: [{ar:"اَنَا رَبُّكُمْ", la:"ana rabbukum"},{ar:"اَنَا نَذِيْرٌ", la:"ana nadziirun"},{ar:"الٓمٓ", la:"alif laam miim"},{ar:"يٰسٓ", la:"yaa siin"},{ar:"طٰهٰ", la:"thaa haa"},{ar:"حٰمٓ", la:"haa miim"}] },
+                    { page: 3, title: "Tadarus: QS. Al-Ikhlas & Al-Falaq", note: "Perhatikan qalqalah kubra di setiap akhir ayat.", items: [{ar:"قُلْ هُوَ اللّٰهُ اَحَدٌ", la:"qul huwallaahu ahad"},{ar:"اَللّٰهُ الصَّمَدُ", la:"allaahush shamad"},{ar:"لَمْ يَلِدْ وَلَمْ يُوْلَدْ", la:"lam yalid wa lam yuulad"},{ar:"قُلْ اَعُوْذُ بِرَبِّ الْفَلَقِ", la:"qul a'uudzu birabbil falaq"},{ar:"مِنْ شَرِّ مَا خَلَقَ", la:"min syarri maa khalaq"}] },
+                    { page: 4, title: "Tadarus: QS. An-Nas & Al-Kautsar", note: "Jaga dengung ghunnah pada huruf nun bertasydid.", items: [{ar:"قُلْ اَعُوْذُ بِرَبِّ النَّاسِ", la:"qul a'uudzu birabbin naas"},{ar:"مَلِكِ النَّاسِ", la:"malikin naas"},{ar:"اِلٰهِ النَّاسِ", la:"ilaahin naas"},{ar:"اِنَّا اَعْطَيْنٰكَ الْكَوْثَرَ", la:"innaa a'thainaakal kautsar"},{ar:"فَصَلِّ لِرَبِّكَ وَانْحَرْ", la:"fashalli lirabbika wanhar"}] }
+                ]
+            }
+        };
+
+        // ============================================================
+        // 2. STATE APLIKASI
+        // ============================================================
+        let currentJilid = 1;
+        let currentPageIndex = 0;
+        let currentTab = 'learn';
+        let speechRate = 0.85;
+        let isPlayingAll = false;
+        let playAllStopFlag = false;
+
+        // Progress tersimpan di localStorage: { "1": [1,2], "2": [1], ... }
+        let progressData = JSON.parse(localStorage.getItem('ummiProgressV2') || '{}');
+
+        // State Sesi Dipandu 20 Menit
+        const STAGES = [
+            { name: "Tahap 1: Ulang (5 Menit)", desc: "Ulangi bacaan halaman sebelumnya atau halaman ini untuk melancarkan ingatan.", duration: 300 },
+            { name: "Tahap 2: Dengar & Tirukan (10 Menit)", desc: "Dengarkan audio TTS bahasa Arab dan tirukan dengan tartil sesuai panjang-pendeknya.", duration: 600 },
+            { name: "Tahap 3: Tutup & Rekam (5 Menit)", desc: "Teks latin disembunyikan. Rekam bacaanmu secara mandiri lalu putar ulang untuk evaluasi.", duration: 300 }
+        ];
+        let guidedStage = 0;
+        let guidedTimeLeft = STAGES[0].duration;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let guidedShowHints = false;
+
+        // State Perekam Suara (MediaRecorder)
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordInterval = null;
+        let recordSeconds = 0;
+        let recordedBlobUrl = null;
+
+        // State Kuis
+        let quizScore = 0;
+        let quizStreak = 0;
+        let currentQuizAnswer = null;
+        let quizAnswered = false;
+
+        // ============================================================
+        // 3. INISIALISASI & PENGALIH JILID / TEMA
+        // ============================================================
+        function initApp() {
+            renderJilidSwitcher();
+            applyTheme(currentJilid);
+            populatePageDropdowns();
+            switchTab('learn');
+            updateProgressUI();
+            renderGuidedUI();
+        }
+
+        function renderJilidSwitcher() {
+            const container = document.getElementById('jilidSwitcher');
+            container.innerHTML = '';
+            for (let j = 1; j <= 6; j++) {
+                const btn = document.createElement('button');
+                btn.textContent = `J${j}`;
+                btn.title = `Buka ${UMMI_DATA[j].name}`;
+                btn.onclick = () => selectJilid(j);
+                const isActive = j === currentJilid;
+                btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+                    isActive
+                        ? 'bg-white text-slate-900 shadow-md scale-105'
+                        : 'bg-white/20 text-white hover:bg-white/30'
+                }`;
+                container.appendChild(btn);
+            }
+        }
+
+        function selectJilid(j) {
+            stopAudioPlayback();
+            currentJilid = j;
+            currentPageIndex = 0;
+            renderJilidSwitcher();
+            applyTheme(j);
+            populatePageDropdowns();
+            renderLearnPage();
+            renderGuidedUI();
+            updateProgressUI();
+            if (currentTab === 'quiz') generateQuizQuestion();
+            showToast(`Berpindah ke ${UMMI_DATA[j].name}`, 'fa-book-open');
+        }
+
+        function applyTheme(j) {
+            const theme = UMMI_DATA[j].theme;
+            const header = document.getElementById('appHeader');
+            header.className = `${theme.bg} text-white shadow-lg sticky top-0 z-30 transition-colors duration-300`;
+            document.getElementById('headerSubtitle').textContent = `${UMMI_DATA[j].name} — ${UMMI_DATA[j].subtitle}`;
+            document.getElementById('modalHeader').className = `${theme.bg} text-white px-6 py-4 flex items-center justify-between`;
+            document.documentElement.style.setProperty('--theme-primary', theme.hex);
+
+            // Update elemen class dinamis
+            document.querySelectorAll('.theme-btn').forEach(el => {
+                el.classList.remove('bg-emerald-600','bg-blue-600','bg-amber-500','bg-teal-600','bg-purple-600','bg-emerald-800');
+                el.classList.add(theme.bg);
+            });
+            document.querySelectorAll('.theme-bg').forEach(el => {
+                el.classList.remove('bg-emerald-600','bg-blue-600','bg-amber-500','bg-teal-600','bg-purple-600','bg-emerald-800');
+                el.classList.add(theme.bg);
+            });
+            document.querySelectorAll('.theme-text').forEach(el => {
+                el.classList.remove('text-emerald-600','text-blue-600','text-amber-600','text-teal-600','text-purple-600','text-emerald-800');
+                el.classList.add(theme.text);
+            });
+            document.getElementById('pageInfoBanner').className = `bg-white rounded-2xl border-l-4 ${theme.border} p-4 shadow-sm flex items-start gap-3`;
+            document.getElementById('guidedBadge').className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${theme.badge}`;
+            updateTabStyles();
+        }
+
+        function switchTab(tab) {
+            stopAudioPlayback();
+            currentTab = tab;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            updateTabStyles();
+
+            if (tab === 'learn') renderLearnPage();
+            if (tab === 'guided') renderGuidedUI();
+            if (tab === 'quiz') generateQuizQuestion();
+            if (tab === 'progress') updateProgressUI();
+        }
+
+        function updateTabStyles() {
+            const theme = UMMI_DATA[currentJilid].theme;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === currentTab;
+                btn.className = isActive
+                    ? `tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition ${theme.soft} ${theme.text}`
+                    : `tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 whitespace-nowrap transition text-slate-600 hover:bg-slate-100`;
+            });
+        }
+
+        function populatePageDropdowns() {
+            const pages = UMMI_DATA[currentJilid].pages;
+            const opts = pages.map((p, idx) => `<option value="${idx}">Hal ${p.page}: ${p.title}</option>`).join('');
+            document.getElementById('learnPageSelect').innerHTML = opts;
+            document.getElementById('guidedPageSelect').innerHTML = opts;
+            document.getElementById('learnPageSelect').value = currentPageIndex;
+            document.getElementById('guidedPageSelect').value = currentPageIndex;
+        }
+
+        function selectPage(idx) {
+            stopAudioPlayback();
+            const max = UMMI_DATA[currentJilid].pages.length - 1;
+            currentPageIndex = Math.max(0, Math.min(idx, max));
+            document.getElementById('learnPageSelect').value = currentPageIndex;
+            document.getElementById('guidedPageSelect').value = currentPageIndex;
+            renderLearnPage();
+            renderGuidedUI();
+        }
+
+        function prevPage() { if (currentPageIndex > 0) selectPage(currentPageIndex - 1); }
+        function nextPage() {
+            const max = UMMI_DATA[currentJilid].pages.length - 1;
+            if (currentPageIndex < max) selectPage(currentPageIndex + 1);
+        }
+
+        // ============================================================
+        // 4. AUDIO TTS BAHASA ARAB (ar-SA)
+        // ============================================================
+        function speakArabic(text, cardEl = null, onEndCallback = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Browser tidak mendukung audio TTS.", "fa-triangle-exclamation");
+                if (onEndCallback) onEndCallback();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            document.querySelectorAll('.card-playing').forEach(c => c.classList.remove('card-playing'));
+
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ar-SA';
+            utter.rate = speechRate;
+            if (cardEl) cardEl.classList.add('card-playing');
+
+            utter.onend = () => {
+                if (cardEl) cardEl.classList.remove('card-playing');
+                if (onEndCallback) onEndCallback();
+            };
+            utter.onerror = () => {
+                if (cardEl) cardEl.classList.remove('card-playing');
+                if (onEndCallback) onEndCallback();
+            };
+            window.speechSynthesis.speak(utter);
+        }
+
+        function stopAudioPlayback() {
+            playAllStopFlag = true;
+            isPlayingAll = false;
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.querySelectorAll('.card-playing').forEach(c => c.classList.remove('card-playing'));
+            const btnLearn = document.getElementById('btnPlayAllLearn');
+            if (btnLearn) btnLearn.innerHTML = `<i class="fa-solid fa-volume-high"></i> <span>Putar Semua</span>`;
+        }
+
+        function playAllCards(mode = 'learn') {
+            if (isPlayingAll) {
+                stopAudioPlayback();
+                return;
+            }
+            const gridId = mode === 'learn' ? 'learnCardsGrid' : 'guidedCardsGrid';
+            const cards = Array.from(document.querySelectorAll(`#${gridId} .reading-card`));
+            if (!cards.length) return;
+
+            isPlayingAll = true;
+            playAllStopFlag = false;
+            const btnLearn = document.getElementById('btnPlayAllLearn');
+            if (mode === 'learn' && btnLearn) btnLearn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>Hentikan</span>`;
+
+            let i = 0;
+            function playNext() {
+                if (playAllStopFlag || i >= cards.length) {
+                    stopAudioPlayback();
+                    return;
+                }
+                const card = cards[i];
+                const arText = card.dataset.ar;
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                i++;
+                speakArabic(arText, card, () => {
+                    setTimeout(playNext, 350);
+                });
+            }
+            playNext();
+        }
+
+        // ============================================================
+        // 5. RENDER TAB BELAJAR & BACAAN
+        // ============================================================
+        function renderLearnPage() {
+            const page = UMMI_DATA[currentJilid].pages[currentPageIndex];
+            document.getElementById('learnPageTitle').textContent = `${UMMI_DATA[currentJilid].name} — Halaman ${page.page}: ${page.title}`;
+            document.getElementById('learnPageNote').textContent = page.note;
+
+            const grid = document.getElementById('learnCardsGrid');
+            grid.innerHTML = '';
+            page.items.forEach((item, idx) => {
+                const card = document.createElement('button');
+                card.className = "reading-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex flex-col items-center justify-center gap-2 relative group";
+                card.dataset.ar = item.ar;
+                card.onclick = () => speakArabic(item.ar, card);
+                card.innerHTML = `
+                    <span class="absolute top-2.5 right-3 text-slate-300 group-hover:text-emerald-500 text-xs transition"><i class="fa-solid fa-volume-high"></i></span>
+                    <span class="font-arabic text-4xl sm:text-5xl text-slate-900 py-1">${item.ar}</span>
+                    <span class="text-xs sm:text-sm font-medium text-slate-500">${item.la}</span>
+                `;
+                grid.appendChild(card);
+            });
+            updateMarkPassButton();
+        }
+
+        function isPagePassed(jilid, pageNum) {
+            return (progressData[jilid] || []).includes(pageNum);
+        }
+
+        function toggleCurrentPagePassed() {
+            const pageNum = UMMI_DATA[currentJilid].pages[currentPageIndex].page;
+            if (!progressData[currentJilid]) progressData[currentJilid] = [];
+            const idx = progressData[currentJilid].indexOf(pageNum);
+            if (idx === -1) {
+                progressData[currentJilid].push(pageNum);
+                showToast(`Halaman ${pageNum} ditandai LULUS!`, 'fa-circle-check');
+                confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
+            } else {
+                progressData[currentJilid].splice(idx, 1);
+                showToast(`Status halaman ${pageNum} dibatalkan.`, 'fa-rotate-left');
+            }
+            localStorage.setItem('ummiProgressV2', JSON.stringify(progressData));
+            updateMarkPassButton();
+            updateProgressUI();
+        }
+
+        function markCurrentPagePassed() {
+            const pageNum = UMMI_DATA[currentJilid].pages[currentPageIndex].page;
+            if (!isPagePassed(currentJilid, pageNum)) {
+                toggleCurrentPagePassed();
+            } else {
+                showToast(`Halaman ${pageNum} sudah LULUS.`, 'fa-check');
+            }
+        }
+
+        function updateMarkPassButton() {
+            const pageNum = UMMI_DATA[currentJilid].pages[currentPageIndex].page;
+            const passed = isPagePassed(currentJilid, pageNum);
+            const btn = document.getElementById('btnMarkPass');
+            if (passed) {
+                btn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 transition flex items-center gap-1.5";
+                btn.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Lulus</span>`;
+            } else {
+                btn.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center gap-1.5";
+                btn.innerHTML = `<i class="fa-regular fa-circle-check"></i> <span>Tandai Lulus</span>`;
+            }
+        }
+
+        // ============================================================
+        // 6. SESI DIPANDU (TIMER 20 MENIT + MEDIA RECORDER)
+        // ============================================================
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function renderGuidedUI() {
+            const stage = STAGES[guidedStage];
+            const theme = UMMI_DATA[currentJilid].theme;
+            const page = UMMI_DATA[currentJilid].pages[currentPageIndex];
+
+            document.getElementById('guidedStageName').textContent = stage.name;
+            document.getElementById('guidedStageDesc').textContent = stage.desc;
+            document.getElementById('guidedPageTitle').textContent = `${UMMI_DATA[currentJilid].name} — Halaman ${page.page}: ${page.title}`;
+            document.getElementById('timerDisplay').textContent = formatTime(guidedTimeLeft);
+
+            // Stepper highlight
+            for (let i = 0; i < 3; i++) {
+                const el = document.getElementById(`stepCard${i}`);
+                if (i === guidedStage) {
+                    el.className = `step-card text-left p-3 rounded-xl border-2 transition ${theme.border} ${theme.soft}`;
+                } else {
+                    el.className = `step-card text-left p-3 rounded-xl border-2 border-slate-100 bg-white hover:bg-slate-50 transition opacity-80`;
+                }
+            }
+
+            // Extra Controls per tahap
+            const extra = document.getElementById('guidedControlsExtra');
+            const recPanel = document.getElementById('recorderPanel');
+            if (guidedStage === 0) {
+                extra.innerHTML = `<span class="text-xs text-slate-500 font-medium"><i class="fa-solid fa-repeat mr-1"></i> Menampilkan halaman untuk diulang</span>`;
+                recPanel.classList.add('hidden');
+            } else if (guidedStage === 1) {
+                extra.innerHTML = `
+                    <button onclick="playAllCards('guided')" class="theme-btn px-3.5 py-1.5 rounded-lg text-white text-xs font-semibold flex items-center gap-1.5 shadow ${theme.bg}">
+                        <i class="fa-solid fa-volume-high"></i> Putar Semua
+                    </button>
+                `;
+                recPanel.classList.add('hidden');
+            } else {
+                extra.innerHTML = `<span class="text-xs text-rose-600 font-semibold"><i class="fa-solid fa-microphone mr-1"></i> Mode Mandiri & Rekam Aktif</span>`;
+                recPanel.classList.remove('hidden');
+            }
+
+            // Tentukan materi halaman (Tahap 1 pakai halaman sebelumnya jika ada)
+            let displayPage = page;
+            if (guidedStage === 0 && currentPageIndex > 0) {
+                displayPage = UMMI_DATA[currentJilid].pages[currentPageIndex - 1];
+                document.getElementById('guidedGridTitle').textContent = `Mengulang Halaman ${displayPage.page}: ${displayPage.title}`;
+            } else {
+                document.getElementById('guidedGridTitle').textContent = `Kartu Bacaan Halaman ${displayPage.page}: ${displayPage.title}`;
+            }
+            document.getElementById('guidedCardCount').textContent = `${displayPage.items.length} Kartu`;
+
+            const grid = document.getElementById('guidedCardsGrid');
+            grid.innerHTML = '';
+            const hideLatin = (guidedStage === 2 && !guidedShowHints);
+
+            displayPage.items.forEach(item => {
+                const card = document.createElement('button');
+                card.className = "reading-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col items-center justify-center gap-2";
+                card.dataset.ar = item.ar;
+                card.onclick = () => speakArabic(item.ar, card);
+                card.innerHTML = `
+                    <span class="font-arabic text-4xl sm:text-5xl text-slate-900 py-1">${item.ar}</span>
+                    <span class="text-xs sm:text-sm font-medium ${hideLatin ? 'text-slate-300 select-none blur-[4px]' : 'text-slate-500'}">${item.la}</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleGuidedHints() {
+            guidedShowHints = !guidedShowHints;
+            const btn = document.getElementById('btnToggleHints');
+            btn.innerHTML = guidedShowHints
+                ? `<i class="fa-solid fa-eye-slash"></i> Tutup Latin`
+                : `<i class="fa-solid fa-eye"></i> Intip Latin`;
+            renderGuidedUI();
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('btnTimerToggle');
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span>Lanjut</span>`;
+            } else {
+                document.getElementById('sessionCompleteBanner').classList.add('hidden');
+                isTimerRunning = true;
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span>Jeda</span>`;
+                timerInterval = setInterval(() => {
+                    if (guidedTimeLeft > 0) {
+                        guidedTimeLeft--;
+                        document.getElementById('timerDisplay').textContent = formatTime(guidedTimeLeft);
+                    } else {
+                        playChimeSound();
+                        nextGuidedStage();
+                    }
+                }, 1000);
+            }
+        }
+
+        function jumpToStage(stageIdx) {
+            stopAudioPlayback();
+            guidedStage = stageIdx;
+            guidedTimeLeft = STAGES[stageIdx].duration;
+            guidedShowHints = false;
+            renderGuidedUI();
+        }
+
+        function nextGuidedStage() {
+            stopAudioPlayback();
+            if (guidedStage < 2) {
+                guidedStage++;
+                guidedTimeLeft = STAGES[guidedStage].duration;
+                guidedShowHints = false;
+                showToast(`Masuk ke ${STAGES[guidedStage].name}`, 'fa-bell');
+                playChimeSound();
+                renderGuidedUI();
+            } else {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                document.getElementById('btnTimerToggle').innerHTML = `<i class="fa-solid fa-play"></i> <span>Mulai</span>`;
+                document.getElementById('sessionCompleteBanner').classList.remove('hidden');
+                confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+                showToast("Sesi 20 menit selesai! Barakallahu fiik.", "fa-trophy");
+            }
+        }
+
+        function resetGuidedSession() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            guidedStage = 0;
+            guidedTimeLeft = STAGES[0].duration;
+            guidedShowHints = false;
+            document.getElementById('btnTimerToggle').innerHTML = `<i class="fa-solid fa-play"></i> <span>Mulai</span>`;
+            document.getElementById('sessionCompleteBanner').classList.add('hidden');
+            renderGuidedUI();
+        }
+
+        function playChimeSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.3);
+            } catch (e) {}
+        }
+
+        // MediaRecorder API untuk Rekam Suara
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+                    recordedBlobUrl = URL.createObjectURL(blob);
+                    document.getElementById('recordedAudio').src = recordedBlobUrl;
+                    document.getElementById('audioPlaybackArea').classList.remove('hidden');
+                    stream.getTracks().forEach(t => t.stop());
+                };
+                mediaRecorder.start();
+                recordSeconds = 0;
+                document.getElementById('recordTime').textContent = "00:00";
+                document.getElementById('btnRecordStart').classList.add('hidden');
+                document.getElementById('btnRecordStop').classList.remove('hidden');
+                recordInterval = setInterval(() => {
+                    recordSeconds++;
+                    document.getElementById('recordTime').textContent = formatTime(recordSeconds);
+                }, 1000);
+            } catch (err) {
+                showToast("Izin mikrofon diperlukan untuk merekam suara.", "fa-microphone-slash");
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                clearInterval(recordInterval);
+                document.getElementById('btnRecordStart').classList.remove('hidden');
+                document.getElementById('btnRecordStop').classList.add('hidden');
+                showToast("Rekaman tersimpan! Silakan putar ulang.", "fa-circle-check");
+            }
+        }
+
+        function deleteRecording() {
+            if (recordedBlobUrl) URL.revokeObjectURL(recordedBlobUrl);
+            recordedBlobUrl = null;
+            document.getElementById('recordedAudio').src = '';
+            document.getElementById('audioPlaybackArea').classList.add('hidden');
+        }
+
+        // ============================================================
+        // 7. TAB UJI PEMAHAMAN (KUIS)
+        // ============================================================
+        function generateQuizQuestion() {
+            quizAnswered = false;
+            document.getElementById('quizFeedback').classList.add('hidden');
+            document.getElementById('quizJilidLabel').textContent = `Materi: ${UMMI_DATA[currentJilid].name}`;
+
+            // Kumpulkan semua item di jilid aktif
+            const allItems = UMMI_DATA[currentJilid].pages.flatMap(p => p.items);
+            const shuffled = [...allItems].sort(() => Math.random() - 0.5);
+            const options = shuffled.slice(0, 4);
+            currentQuizAnswer = options[Math.floor(Math.random() * options.length)];
+
+            const container = document.getElementById('quizOptions');
+            container.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 rounded-2xl p-6 text-center transition font-arabic text-4xl text-slate-900 shadow-sm";
+                btn.textContent = opt.ar;
+                btn.onclick = () => checkQuizAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+            playQuizAudio();
+        }
+
+        function playQuizAudio() {
+            if (currentQuizAnswer) speakArabic(currentQuizAnswer.ar);
+        }
+
+        function checkQuizAnswer(selected, btnEl) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden');
+
+            if (selected.ar === currentQuizAnswer.ar) {
+                quizScore += 10;
+                quizStreak++;
+                btnEl.className = "bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-6 text-center font-arabic text-4xl text-emerald-700 shadow-sm";
+                fb.className = "p-4 rounded-xl text-center font-semibold text-sm bg-emerald-50 text-emerald-700 border border-emerald-200";
+                fb.textContent = `Benar! Bacaannya adalah "${currentQuizAnswer.la}". Hebat!`;
+                if (quizStreak % 3 === 0) {
+                    confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
+                }
+            } else {
+                quizStreak = 0;
+                btnEl.className = "bg-rose-50 border-2 border-rose-500 rounded-2xl p-6 text-center font-arabic text-4xl text-rose-700 shadow-sm";
+                fb.className = "p-4 rounded-xl text-center font-semibold text-sm bg-rose-50 text-rose-700 border border-rose-200";
+                fb.textContent = `Kurang tepat. Jawaban yang benar: "${currentQuizAnswer.ar}" (${currentQuizAnswer.la}).`;
+            }
+            document.getElementById('quizScore').textContent = quizScore;
+            document.getElementById('quizStreak').textContent = `${quizStreak} 🔥`;
+        }
+
+        // ============================================================
+        // 8. TAB PRESTASI (PROGRESS)
+        // ============================================================
+        function updateProgressUI() {
+            const pages = UMMI_DATA[currentJilid].pages;
+            const passedList = progressData[currentJilid] || [];
+            const pct = pages.length ? Math.round((passedList.length / pages.length) * 100) : 0;
+
+            document.getElementById('progressTitle').textContent = `Rekap Prestasi — ${UMMI_DATA[currentJilid].name}`;
+            document.getElementById('progressSummaryLabel').textContent = `${passedList.length} dari ${pages.length} halaman lulus`;
+            document.getElementById('progressPercent').textContent = `${pct}%`;
+            document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+            const list = document.getElementById('progressList');
+            list.innerHTML = '';
+            pages.forEach((p, idx) => {
+                const passed = passedList.includes(p.page);
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border transition flex items-center justify-between gap-3 ${
+                    passed ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-slate-200'
+                }`;
+                card.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-slate-400">Halaman ${p.page}</div>
+                        <div class="font-bold text-sm text-slate-800 truncate">${p.title}</div>
+                    </div>
+                    <button onclick="togglePageProgressByNum(${p.page})" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                        passed ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }">
+                        ${passed ? '<i class="fa-solid fa-check mr-1"></i>Lulus' : 'Belum'}
+                    </button>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function togglePageProgressByNum(pageNum) {
+            if (!progressData[currentJilid]) progressData[currentJilid] = [];
+            const idx = progressData[currentJilid].indexOf(pageNum);
+            if (idx === -1) progressData[currentJilid].push(pageNum);
+            else progressData[currentJilid].splice(idx, 1);
+            localStorage.setItem('ummiProgressV2', JSON.stringify(progressData));
+            updateProgressUI();
+            updateMarkPassButton();
+        }
+
+        function resetAllProgress() {
+            progressData = {};
+            localStorage.removeItem('ummiProgressV2');
+            updateProgressUI();
+            updateMarkPassButton();
+            showToast("Semua data progres telah direset.", "fa-trash");
+        }
+
+        // ============================================================
+        // 9. MODAL PETUNJUK GURU/ORANG TUA & TOAST
+        // ============================================================
+        function openGuideModal() {
+            const d = UMMI_DATA[currentJilid];
+            document.getElementById('guideJilidName').textContent = `${d.name} — ${d.subtitle}`;
+            document.getElementById('guideTarget').textContent = d.guideTarget;
+            document.getElementById('guideRules').innerHTML = d.guideRules.map(r => `<li>${r}</li>`).join('');
+            document.getElementById('guideModal').classList.remove('hidden');
+        }
+
+        function closeGuideModal() {
+            document.getElementById('guideModal').classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = 'fa-circle-check') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMsg').textContent = msg;
+            document.getElementById('toastIcon').className = `fa-solid ${icon} text-emerald-400`;
+            box.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+        }
+
+        // Jalankan saat halaman siap
+        window.onload = initApp;
+    </script>
+</body>
+</html>
